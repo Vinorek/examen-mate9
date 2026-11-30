@@ -2095,4 +2095,63 @@ addEventListener('scroll',f,{passive:true});addEventListener('resize',f);setInte
 </script>
 
 
+<script>
+(function(){
+var URL_="https://script.google.com/macros/s/AKfycbzgVtCb0K0J0CaTsQoGuTmbpfJZTQjhheAj_JfofdUsRBz9sqSKxli3xi9Uz82LxTl1aA/exec";
+var TXT={
+ ro:{h:'Trimite rezultatul profesorului',n:'Numele și prenumele',c:'Clasa (ex. 9A)',b:'Trimite rezultatul',ok:'Rezultat trimis ✓',err:'Nu s-a putut trimite. Verifică conexiunea și încearcă din nou.',need:'Scrie numele (cel puțin 2 litere).'},
+ ru:{h:'Отправить результат учителю',n:'Имя и фамилия',c:'Класс (напр. 9А)',b:'Отправить результат',ok:'Результат отправлен ✓',err:'Не удалось отправить. Проверьте соединение и попробуйте снова.',need:'Введите имя (минимум 2 буквы).'},
+ en:{h:'Send the result to your teacher',n:'Full name',c:'Class (e.g. 9A)',b:'Send result',ok:'Result sent ✓',err:'Could not send. Check your connection and try again.',need:'Enter your name (at least 2 letters).'}
+};
+var sent={};
+function r2(x){return Math.round(x*100)/100}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+function rec(){
+  try{
+    if(PAGE.kind==='exam'&&S.exam&&S.exam.done){
+      var e=S.exam,tot=0,max=0,det=[];
+      e.probs.forEach(function(p,i){var mx=itemPts(e.items[i]),got=e.res[i].frac*mx;tot+=got;max+=mx;det.push(e.items[i]+':'+r2(got)+'/'+mx)});
+      return{type:'rezultat',kind:'exam',item:'exam',score:r2(tot),max:max,code:e.code,details:det.join(' ')};
+    }
+    if(PAGE.kind==='item'&&S.view==='test'&&S.test&&S.test.done){
+      var t=S.test,ip=itemPts(PAGE.n);
+      return{type:'rezultat',kind:'test',item:PAGE.n,score:r2(t.score*ip),max:10*ip,code:t.code,details:t.res.map(function(r,i){return (i+1)+':'+r2(r.frac)}).join(' ')};
+    }
+  }catch(x){}
+  return null;
+}
+function key(r){return r.kind+'|'+r.item+'|'+r.code}
+function inject(){
+  var r=rec(),res=document.querySelector('#app .result');
+  if(!r||!res||document.getElementById('sendbox'))return;
+  var T=TXT[S.lang]||TXT.ro,done=sent[key(r)];
+  var d=document.createElement('div');d.id='sendbox';
+  d.style.cssText='margin:14px 0;padding:14px;border:2px solid #9db3c9;border-radius:12px;background:rgba(127,150,200,.08)';
+  d.innerHTML='<b>'+T.h+'</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+
+   '<input id="sbName" maxlength="60" placeholder="'+esc(T.n)+'" value="'+esc(ls('mpf-stu-name'))+'" style="padding:8px 10px;border:2px solid #9db3c9;border-radius:8px;min-width:200px;flex:1">'+
+   '<input id="sbClass" maxlength="20" placeholder="'+esc(T.c)+'" value="'+esc(ls('mpf-stu-class'))+'" style="padding:8px 10px;border:2px solid #9db3c9;border-radius:8px;width:150px">'+
+   '<button type="button" id="sbBtn" class="btn"'+(done?' disabled':'')+'>'+T.b+'</button></div><div id="sbMsg" style="font-weight:700">'+(done?T.ok:'')+'</div>';
+  res.parentNode.insertBefore(d,res.nextSibling);
+}
+document.addEventListener('input',function(e){
+  if(e.target.id==='sbName')ls('mpf-stu-name',e.target.value);
+  if(e.target.id==='sbClass')ls('mpf-stu-class',e.target.value);
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('#sbBtn');if(!b)return;
+  var T=TXT[S.lang]||TXT.ro,r=rec(),m=document.getElementById('sbMsg');if(!r)return;
+  var name=document.getElementById('sbName').value.trim(),cls=document.getElementById('sbClass').value.trim();
+  if(name.length<2){m.style.color='#c0392b';m.textContent=T.need;return}
+  r.name=name;r.class=cls;r.lang=S.lang;
+  b.disabled=true;
+  fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)})
+   .then(function(){sent[key(r)]=true;m.style.color='#1e8449';m.textContent=T.ok})
+   .catch(function(){b.disabled=false;m.style.color='#c0392b';m.textContent=T.err});
+});
+var app=document.getElementById('app');
+if(app)new MutationObserver(inject).observe(app,{childList:true,subtree:true});
+inject();
+})();
+</script>
 </body></html>

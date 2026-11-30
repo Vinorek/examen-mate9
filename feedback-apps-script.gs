@@ -8,7 +8,11 @@
  *   "approved" стоит TRUE (поставьте галочку вручную после проверки).
  *   Предложения (type = "sugestie") публично не показываются никогда.
  * - Каждый новый отзыв дублируется письмом владельцу таблицы.
+ * - Результаты учеников (type = "rezultat") пишутся на отдельный лист «Results».
  */
+
+var RESULTS_SHEET = 'Results';
+var RESULTS_HEADERS = ['date', 'name', 'class', 'kind', 'item', 'score', 'max', 'percent', 'code', 'lang', 'details'];
 
 var SHEET_NAME = 'Feedback';
 var HEADERS = ['date', 'type', 'stars', 'name', 'role', 'message', 'lang', 'approved'];
@@ -34,6 +38,31 @@ function clean_(v, max) {
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getResultsSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(RESULTS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(RESULTS_SHEET);
+    sh.appendRow(RESULTS_HEADERS);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+// Результат теста/экзамена, отправленный учеником
+function saveResult_(data) {
+  var name = clean_(data.name, 60);
+  if (name.length < 2) return json_({ ok: false, error: 'name' });
+  var max = Number(data.max) || 0;
+  var score = Math.max(0, Math.min(max || 1000, Number(data.score) || 0));
+  var pct = max ? Math.round(score / max * 1000) / 10 : '';
+  getResultsSheet_().appendRow([
+    new Date(), name, clean_(data.class, 20), clean_(data.kind, 10), clean_(data.item, 10),
+    score, max, pct, clean_(data.code, 14), clean_(data.lang, 4), clean_(data.details, 300)
+  ]);
+  return json_({ ok: true });
 }
 
 // Сайт запрашивает комментарии: fetch(FEEDBACK_URL)
@@ -63,6 +92,8 @@ function doPost(e) {
 
     // honeypot: боты заполняют скрытое поле "website"
     if (data.website) return json_({ ok: true });
+
+    if (data.type === 'rezultat') return saveResult_(data);
 
     var message = clean_(data.message, MAX_MESSAGE);
     if (message.length < 3) return json_({ ok: false, error: 'short' });
@@ -102,4 +133,5 @@ function doPost(e) {
 // Запустите один раз вручную, чтобы выдать разрешения и создать лист.
 function setup() {
   getSheet_();
+  getResultsSheet_();
 }
