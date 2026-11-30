@@ -823,7 +823,7 @@ const parenIf = (s, b) => (b ? `(${s})` : s);
 /* răspuns numeric / mulțime / alegere / expresie */
 const nf = (label, ans, unit, show) => ({ label, type: 'num', ans, unit, show: () => show || String(ans).replace('-', MINUS), src: String(ans) });
 const setf = (label, arr, show) => ({ label, type: 'set', ans: arr, show: () => show || (arr.length ? '{' + arr.map(v => String(Math.round(v * 1e9) / 1e9).replace('-', MINUS)).join('; ') + '}' : '∅') });
-const chf = (label, opts, ans) => ({ label, type: 'choice', opts, ans, show: () => opts.find(o => o.v === ans).h });
+const chf = (label, opts, ans) => ({ label, type: 'choice', opts, ans, show: l => { const h = opts.find(o => o.v === ans).h; return h && typeof h === 'object' ? (h[l] || h.ro) : h; } });
 const exf = (label, ans, showHtml, vars) => ({ label, type: 'expr', ans, vars: vars || ['x'], show: () => showHtml });
 const opt = (v, ro, ru, en) => ({ v, h: { ro: ro, ru: ru == null ? ro : ru, en: en == null ? ro : en } });
 const SIGN_OPTS = [opt('<', '<'), opt('=', '='), opt('>', '>')];
