@@ -503,7 +503,7 @@ a.btn{text-decoration:none;display:inline-block}
 /* ← LINK: adresa paginii principale (start). Ex.: window.HOME_URL = 'https://sites.google.com/view/.../acasa'; */
 window.HOME_URL = null;
 window.FIREBASE_CONFIG = null;window.ADMIN_EMAILS = [];window.MAX_TEACHERS = 20;
-window.__PAGE={"kind": "item", "n": 7};window.__EXAM_CFG={"minutes": 120, "points": {"1": 3, "2": 2, "3": 3, "4": 5, "5": 2, "6": 4, "7": 6, "8": 5, "9": 5, "10": 5, "11": 6, "12": 4}, "conv": [[0, 1], [1, 2], [5, 3], [9, 4], [13, 5], [21, 6], [29, 7], [37, 8], [45, 9], [48, 10]]};window.PASS_HASH="e43419c3ebbc4de79f6e66673cc564d67135e7c07b6d2e88a099d376859354de";</script>
+window.__PAGE={"kind": "item", "n": 7};window.__EXAM_CFG={"minutes": 120, "points": {"1": 3, "2": 2, "3": 3, "4": 5, "5": 2, "6": 4, "7": 6, "8": 5, "9": 5, "10": 5, "11": 6, "12": 4}, "conv": [[0, 1], [1, 2], [5, 3], [9, 4], [13, 5], [21, 6], [29, 7], [37, 8], [45, 9], [48, 10]]};</script>
 <script>
 'use strict';
 /* ================= CORE: RNG, fracții, parser matematic, verificare ================= */
@@ -1079,7 +1079,7 @@ const PAGE = window.__PAGE || { kind: 'item', n: 1 };
 try { const l = localStorage.getItem('mpf-lang'); if (LANGS.includes(l)) S.lang = l; } catch (e) {}
 try { const v = new URLSearchParams(location.search).get('view'); if (['theory', 'example'].includes(v) && PAGE.kind === 'item') S.view = v; } catch (e) {}
 try { const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) S.lang = q; } catch (e) {}
-try { if (!window.FIREBASE_CONFIG && sessionStorage.getItem('mpf-teacher') === '1') S.teacher = true; } catch (e) {}
+
 const tx = k => TX[k][S.lang];
 const lbl = o => (o && typeof o === 'object' ? o[S.lang] : o);
 const unitOf = u => (u ? (typeof u === 'object' ? u[S.lang] : u) : '');
@@ -1231,7 +1231,7 @@ function shell(inner) {
   return `<div class="app ${collapsed ? 'collapsed' : ''} ${S.drawer ? 'drawer' : ''}"><div class="sback" data-act="menu"></div>${sideHTML()}<div class="mainwrap"><div class="board">
   <header class="banner"><div class="btxt"><h1>${tx('bannerT')}</h1><p>${tx('bannerS')}</p></div>${bannerSvg()}
   <div class="tools"><button class="chip theme menub" data-act="menu" title="${tx('menu')}" aria-label="${tx('menu')}">${svgIc('list')}</button><span class="seg">${LANGS.map(l => `<button class="chip ${l === S.lang ? 'on' : ''}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</span>${window.CLD ? CLD.userHTML() : ''}
-  ${themeBtn()}<button class="chip theme" data-act="tour" title="${tx('tourBtn')}" aria-label="${tx('tourBtn')}">?</button><button class="chip theme" data-act="fs" title="${tx('fullscr')}" aria-label="${tx('fullscr')}">${svgIc('expand')}</button>${window.FIREBASE_CONFIG ? '' : `<button class="chip teach ${S.teacher ? 'on' : ''}" data-act="teacher">👩‍🏫 ${S.teacher ? tx('teacherOn') : tx('teacher')}</button>`}</div></header>
+  ${themeBtn()}<button class="chip theme" data-act="tour" title="${tx('tourBtn')}" aria-label="${tx('tourBtn')}">?</button><button class="chip theme" data-act="fs" title="${tx('fullscr')}" aria-label="${tx('fullscr')}">${svgIc('expand')}</button>${window.FIREBASE_CONFIG ? '' : ``}</div></header>
   <div class="icard"><span class="ilogo">∑</span><div class="ititle"><b>${title}</b><small>${sub}</small></div>${nav}</div>
   <div class="pcols"><main class="paper">${S.teacher ? `<div class="teachbar past-noprint"><span>${S.keys ? tx('keysOn') : tx('keysOff')}</span> <button class="btn ${S.keys ? 'alt' : ''}" style="padding:3px 12px;font-size:.85rem" data-act="keys">${S.keys ? tx('hideKeys') : tx('showKeys')}</button>${window.FIREBASE_CONFIG ? '' : ` <button class="btn alt" style="padding:2px 10px;font-size:.8rem" data-act="teacher-off">${tx('leave')}</button>`}</div>` : ''}${inner}</main></div></div></div></div>`;
 }
@@ -1423,7 +1423,7 @@ function pdfView() {
   return `${tabsHTML()}<h2 class="t">${tx('pdf')}</h2><p class="sub">${tx('pdfHelp')}</p>
   <div style="max-width:420px"><label><b>${tx('variants')}</b><br><select id="pdfN" style="width:100%;padding:8px;border:2px solid #9db3c9;border-radius:8px;margin:4px 0 10px">${Array.from({ length: 10 }, (_, k) => `<option value="${k + 1}" ${k === 0 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label>
   <label><b>${tx('code')}</b><br><input id="pdfCode" type="text" maxlength="12" value="${randCode()}" style="width:100%;padding:8px;border:2px solid #9db3c9;border-radius:8px;margin:4px 0 10px;text-transform:uppercase"></label><p class="sub codehelp" style="margin-top:-4px">${tx('codeHelpPdf')}</p>
-  <label style="display:block;margin-bottom:10px"><input type="checkbox" id="pdfKey" ${S.teacher ? 'checked' : 'disabled'}> ${tx('withKey')}</label>${S.teacher ? '' : `<div class="sub">🔒 ${tx('keyLocked')}</div>`}
+  
   <button class="btn" data-act="pdfgo">${tx('preview')}</button></div>`;
 }
 
@@ -1704,7 +1704,7 @@ document.addEventListener('click', e => {
   else if (a === 'esubmit') eSubmit(false);
   else if (a === 'enew') { S.exam = null; render(); }
   else if (a === 'epdf') openPdf({ kind: 'exam', base: S.exam.code, key: S.teacher });
-  else if (a === 'pdfgo') openPdf({ kind: 'item', n: PAGE.n, count: +$('#pdfN').value, base: ($('#pdfCode').value || randCode()).toUpperCase(), key: S.teacher && $('#pdfKey').checked });
+  else if (a === 'pdfgo') openPdf({ kind: 'item', n: PAGE.n, count: +$('#pdfN').value, base: ($('#pdfCode').value || randCode()).toUpperCase(), key: false });
 });
 document.addEventListener('input', e => { const el = e.target; if (el.matches && el.matches('input.pin') && PS.test) { PS.test.vals[+el.dataset.pi] = el.value; } });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || !el.dataset.pf) return; const v = el.value; if (el.id === 'pcount') { PS.pcount = +v; return; } if (el.id === 'pf-item') PS.item = +v; else if (el.id === 'pf-lab') PS.lab = v; else PS.year = v; PS.cur = null; PS.vset = null; render(); });
